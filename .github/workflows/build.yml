@@ -13,10 +13,13 @@ jobs:
           distribution: 'temurin'
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
       - name: Generate Pro VIP Panel App
         run: |
           mkdir -p app/src/main/java/com/anito/vippro
-          mkdir -p app/src/main/res/values
           
           cat << 'EOF' > settings.gradle
           rootProject.name = "AnitoVipPro"
@@ -47,9 +50,10 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          NS_URL="http://schemas.""://android.com"
+          cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="$NS_URL">
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
               <uses-permission android:name="android.permission.INTERNET" />
               <application android:label="ANITO VIP PRO" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
@@ -199,7 +203,3 @@ jobs:
                           if (e.getAction() == 0) { st = System.currentTimeMillis(); ix = params.x; iy = params.y; tx = e.getRawX(); ty = e.getRawY(); return true; }
                           if (e.getAction() == 1 && System.currentTimeMillis() - st < 200) { wm.removeView(miniBar); wm.addView(menu, params); return true; }
                           if (e.getAction() == 2) { params.x = ix + (int)(e.getRawX() - tx); params.y = iy + (int)(e.getRawY() - ty); wm.updateViewLayout(miniBar, params); return true; }
-                          return false;
-                      }
-                  });
-
