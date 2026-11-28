@@ -1,0 +1,205 @@
+name: Build Anito VIP Pro APK
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Generate Pro VIP Panel App
+        run: |
+          mkdir -p app/src/main/java/com/anito/vippro
+          mkdir -p app/src/main/res/values
+          
+          cat << 'EOF' > settings.gradle
+          rootProject.name = "AnitoVipPro"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > build.gradle
+          buildscript {
+              repositories { google(); mavenCentral() }
+              dependencies { classpath 'com.android.tools.build:gradle:8.1.0' }
+          }
+          allprojects { repositories { google(); mavenCentral() } }
+          EOF
+
+          cat << 'EOF' > app/build.gradle
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.anito.vippro'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.anito.vippro"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "4.0"
+              }
+              buildTypes { release { minifyEnabled false } }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com">
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:label="ANITO VIP PRO" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/anito/vippro/MainActivity.java
+          package com.anito.vippro;
+          import android.app.*;
+          import android.os.*;
+          import android.view.*;
+          import android.widget.*;
+          import android.graphics.*;
+          import android.graphics.drawable.*;
+          import android.content.*;
+          import android.net.*;
+          import android.provider.*;
+
+          public class MainActivity extends Activity {
+              private WindowManager wm;
+              private LinearLayout menu;
+              private Button miniBar;
+              private TextView crosshair;
+              private WindowManager.LayoutParams params, chParams;
+              private boolean isOpen = false;
+              private int chMode = 0;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setGravity(Gravity.CENTER);
+                  root.setBackgroundColor(Color.parseColor("#070709"));
+                  root.setPadding(60, 60, 60, 60);
+
+                  TextView head = new TextView(this);
+                  head.setText("ANITO VIP PRO V4");
+                  head.setTextColor(Color.parseColor("#FFFF0033"));
+                  head.setTextSize(28);
+                  head.setTypeface(null, Typeface.BOLD);
+                  head.setGravity(Gravity.CENTER);
+                  root.addView(head);
+
+                  TextView sub = new TextView(this);
+                  sub.setText("CLOUD COMPILED • ULTRA Y-AXIS DRAG AIM-LOCK");
+                  sub.setTextColor(Color.GRAY);
+                  sub.setTextSize(11);
+                  sub.setGravity(Gravity.CENTER);
+                  sub.setPadding(0, 10, 0, 60);
+                  root.addView(sub);
+
+                  final EditText etKey = new EditText(this);
+                  etKey.setHint("ENTER VIP KEY (VIP2026)");
+                  etKey.setTextColor(Color.WHITE);
+                  etKey.setHintTextColor(Color.DKGRAY);
+                  etKey.setGravity(Gravity.CENTER);
+                  GradientDrawable inBg = new GradientDrawable();
+                  inBg.setColor(Color.parseColor("#121216"));
+                  inBg.setCornerRadius(25f);
+                  inBg.setStroke(3, Color.parseColor("#FFFF0033"));
+                  etKey.setBackground(inBg);
+                  etKey.setPadding(35, 35, 35, 35);
+                  root.addView(etKey);
+
+                  View sp = new View(this);
+                  sp.setLayoutParams(new LinearLayout.LayoutParams(1, 40));
+                  root.addView(sp);
+
+                  Button btnLogin = new Button(this);
+                  btnLogin.setText("ACTIVATE & LAUNCH PRO PANEL");
+                  btnLogin.setTextColor(Color.WHITE);
+                  btnLogin.setTypeface(null, Typeface.BOLD);
+                  GradientDrawable btnBg = new GradientDrawable();
+                  btnBg.setColor(Color.parseColor("#FFFF0033"));
+                  btnBg.setCornerRadius(25f);
+                  btnLogin.setBackground(btnBg);
+                  root.addView(btnLogin);
+
+                  setContentView(root);
+
+                  btnLogin.setOnClickListener(new View.OnClickListener() {
+                      public void onClick(View v) {
+                          String k = etKey.getText().toString().trim();
+                          if (k.equals("VIP2026") || k.equals("admin")) {
+                              Toast.makeText(MainActivity.this, "VIP V4 ACTIVATED!", Toast.LENGTH_SHORT).show();
+                              openPanel();
+                          } else {
+                              Toast.makeText(MainActivity.this, "INVALID KEY! Use: VIP2026", Toast.LENGTH_SHORT).show();
+                          }
+                      }
+                  });
+              }
+
+              private void openPanel() {
+                  if (!Settings.canDrawOverlays(this)) {
+                      startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+                      return;
+                  }
+                  if (isOpen) return;
+                  isOpen = true;
+
+                  wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+                  params = new WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+                  params.gravity = Gravity.TOP | Gravity.LEFT;
+                  params.x = 80; params.y = 180;
+
+                  crosshair = new TextView(this);
+                  crosshair.setText("⊕"); crosshair.setTextColor(Color.RED); crosshair.setTextSize(28);
+                  chParams = new WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
+                  chParams.gravity = Gravity.CENTER;
+
+                  menu = new LinearLayout(this);
+                  menu.setOrientation(LinearLayout.VERTICAL);
+                  GradientDrawable bg = new GradientDrawable();
+                  bg.setColor(Color.parseColor("#F50A0A0E")); bg.setCornerRadius(32f); bg.setStroke(4, Color.parseColor("#FFFF0033"));
+                  menu.setBackground(bg); menu.setPadding(35, 35, 35, 35);
+
+                  TextView title = new TextView(this);
+                  title.setText("ANITO VIP PRO V4\n" + Build.MODEL.toUpperCase());
+                  title.setTextColor(Color.parseColor("#FFFF0033")); title.setTextSize(13); title.setTypeface(null, Typeface.BOLD); title.setGravity(Gravity.CENTER);
+                  title.setPadding(0, 0, 0, 15); menu.addView(title);
+
+                  miniBar = new Button(this);
+                  miniBar.setText("ANITO V4"); miniBar.setTextColor(Color.WHITE);
+                  GradientDrawable mBg = new GradientDrawable();
+                  mBg.setColor(Color.parseColor("#FFFF0033")); mBg.setCornerRadius(25f); miniBar.setBackground(mBg);
+
+                  menu.setOnTouchListener(new View.OnTouchListener() {
+                      int ix, iy; float tx, ty;
+                      public boolean onTouch(View v, MotionEvent e) {
+                          if (e.getAction() == 0) { ix = params.x; iy = params.y; tx = e.getRawX(); ty = e.getRawY(); return true; }
+                          if (e.getAction() == 2) { params.x = ix + (int)(e.getRawX() - tx); params.y = iy + (int)(e.getRawY() - ty); wm.updateViewLayout(menu, params); return true; }
+                          return false;
+                      }
+                  });
+                  miniBar.setOnTouchListener(new View.OnTouchListener() {
+                      int ix, iy; float tx, ty; long st;
+                      public boolean onTouch(View v, MotionEvent e) {
+                          if (e.getAction() == 0) { st = System.currentTimeMillis(); ix = params.x; iy = params.y; tx = e.getRawX(); ty = e.getRawY(); return true; }
+                          if (e.getAction() == 1 && System.currentTimeMillis() - st < 200) { wm.removeView(miniBar); wm.addView(menu, params); return true; }
+                          if (e.getAction() == 2) { params.x = ix + (int)(e.getRawX() - tx); params.y = iy + (int)(e.getRawY() - ty); wm.updateViewLayout(miniBar, params); return true; }
+                          return false;
+                      }
+                  });
+
