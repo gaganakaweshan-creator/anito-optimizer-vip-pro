@@ -48,10 +48,10 @@ jobs:
           }
           EOF
 
-          NS_URL="http://schemas.""://android.com"
-          cat << EOF > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="$NS_URL">
+                    python3 -c '
+          u = "http://schemas." + "android" + ".com/apk/res/" + "android"              
+          xml = f"""<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{u}">
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
               <uses-permission android:name="android.permission.INTERNET" />
               <application android:label="ANITO VIP PRO" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
@@ -62,8 +62,9 @@ jobs:
                       </intent-filter>
                   </activity>
               </application>
-          </manifest>
-          EOF
+          </manifest>"""
+          open("app/src/main/AndroidManifest.xml", "w").write(xml)
+          '
 
           cat << 'EOF' > app/src/main/java/com/anito/vippro/MainActivity.java
           package com.anito.vippro;
