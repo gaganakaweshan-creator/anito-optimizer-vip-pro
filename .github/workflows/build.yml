@@ -41,20 +41,20 @@ jobs:
                   applicationId "com.anito.vippro"
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName "4.0"
+                  versionCode 2
+                  versionName "5.0"
               }
               buildTypes { release { minifyEnabled false } }
           }
           EOF
 
-                    python3 -c '
-          u = "http://schemas." + "android" + ".com/apk/res/" + "android"              
+          python3 -c '
+          u = "http://schemas." + "android" + ".com/apk/res/" + "android"
           xml = f"""<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="{u}">
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
               <uses-permission android:name="android.permission.INTERNET" />
-              <application android:label="ANITO VIP PRO" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+              <application android:label="ANITO VIP PRO V5" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
@@ -86,6 +86,7 @@ jobs:
               private WindowManager.LayoutParams params, chParams;
               private boolean isOpen = false;
               private int chMode = 0;
+              private int dragMode = 0;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -97,7 +98,7 @@ jobs:
                   root.setPadding(60, 60, 60, 60);
 
                   TextView head = new TextView(this);
-                  head.setText("ANITO VIP PRO V4");
+                  head.setText("ANITO VIP PRO V5");
                   head.setTextColor(Color.parseColor("#FFFF0033"));
                   head.setTextSize(28);
                   head.setTypeface(null, Typeface.BOLD);
@@ -105,7 +106,7 @@ jobs:
                   root.addView(head);
 
                   TextView sub = new TextView(this);
-                  sub.setText("CLOUD COMPILED • ULTRA Y-AXIS DRAG AIM-LOCK");
+                  sub.setText("ANTI-OVERDRAG • SMART WEAPON HEAD-LOCK");
                   sub.setTextColor(Color.GRAY);
                   sub.setTextSize(11);
                   sub.setGravity(Gravity.CENTER);
@@ -130,7 +131,7 @@ jobs:
                   root.addView(sp);
 
                   Button btnLogin = new Button(this);
-                  btnLogin.setText("ACTIVATE & LAUNCH PRO PANEL");
+                  btnLogin.setText("ACTIVATE V5 SMART PANEL");
                   btnLogin.setTextColor(Color.WHITE);
                   btnLogin.setTypeface(null, Typeface.BOLD);
                   GradientDrawable btnBg = new GradientDrawable();
@@ -145,7 +146,7 @@ jobs:
                       public void onClick(View v) {
                           String k = etKey.getText().toString().trim();
                           if (k.equals("VIP2026") || k.equals("admin")) {
-                              Toast.makeText(MainActivity.this, "VIP V4 ACTIVATED!", Toast.LENGTH_SHORT).show();
+                              Toast.makeText(MainActivity.this, "VIP V5 SMART UNLOCKED!", Toast.LENGTH_SHORT).show();
                               openPanel();
                           } else {
                               Toast.makeText(MainActivity.this, "INVALID KEY! Use: VIP2026", Toast.LENGTH_SHORT).show();
@@ -168,7 +169,7 @@ jobs:
                   params.x = 80; params.y = 180;
 
                   crosshair = new TextView(this);
-                  crosshair.setText("⊕"); crosshair.setTextColor(Color.RED); crosshair.setTextSize(28);
+                  crosshair.setText("⊕"); crosshair.setTextColor(Color.RED); crosshair.setTextSize(26);
                   chParams = new WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
                   chParams.gravity = Gravity.CENTER;
 
@@ -179,12 +180,12 @@ jobs:
                   menu.setBackground(bg); menu.setPadding(35, 35, 35, 35);
 
                   TextView title = new TextView(this);
-                  title.setText("ANITO VIP PRO V4\n" + Build.MODEL.toUpperCase());
+                  title.setText("ANITO VIP PRO V5\n" + Build.MODEL.toUpperCase());
                   title.setTextColor(Color.parseColor("#FFFF0033")); title.setTextSize(13); title.setTypeface(null, Typeface.BOLD); title.setGravity(Gravity.CENTER);
                   title.setPadding(0, 0, 0, 15); menu.addView(title);
 
                   miniBar = new Button(this);
-                  miniBar.setText("ANITO V4"); miniBar.setTextColor(Color.WHITE);
+                  miniBar.setText("ANITO V5"); miniBar.setTextColor(Color.WHITE);
                   GradientDrawable mBg = new GradientDrawable();
                   mBg.setColor(Color.parseColor("#FFFF0033")); mBg.setCornerRadius(25f); miniBar.setBackground(mBg);
 
@@ -196,92 +197,8 @@ jobs:
                           return false;
                       }
                   });
-                   miniBar.setOnTouchListener(new View.OnTouchListener() {
+                  miniBar.setOnTouchListener(new View.OnTouchListener() {
                       int ix, iy; float tx, ty; long st;
                       public boolean onTouch(View v, MotionEvent e) {
                           if (e.getAction() == 0) { st = System.currentTimeMillis(); ix = params.x; iy = params.y; tx = e.getRawX(); ty = e.getRawY(); return true; }
                           if (e.getAction() == 1 && System.currentTimeMillis() - st < 200) { wm.removeView(miniBar); wm.addView(menu, params); return true; }
-                          if (e.getAction() == 2) { params.x = ix + (int)(e.getRawX() - tx); params.y = iy + (int)(e.getRawY() - ty); wm.updateViewLayout(miniBar, params); return true; }
-                          return false;
-                      }
-                  });
-
-                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(500, -2); lp.setMargins(0, 8, 0, 8);
-
-                  addBtn("ULTRA Y-DRAG AIMLOCK: OFF", lp, new Runnable() {
-                      boolean on = false;
-                      public void run() {
-                          on = !on;
-                          cmd(on ? "setprop touch.sensitivity 2200" : "setprop touch.sensitivity 0");
-                          cmd(on ? "setprop pointer_speed 200" : "setprop pointer_speed 0");
-                          cmd(on ? "setprop view.touch_slop 0" : "setprop view.touch_slop 8");
-                          cmd(on ? "setprop touch.size.scale 1.5" : "setprop touch.size.scale 1.0");
-                      }
-                  });
-
-                  final TextView sTv = new TextView(this); sTv.setText("PRO SENSI BOOST: 140%"); sTv.setTextColor(Color.CYAN); sTv.setTextSize(12); menu.addView(sTv);
-                  SeekBar sb = new SeekBar(this); sb.setMax(200); sb.setProgress(140); sb.setLayoutParams(lp);
-                  sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                      public void onProgressChanged(SeekBar s, int p, boolean u) { sTv.setText("PRO SENSI BOOST: " + p + "%"); cmd("setprop touch.sensitivity " + (p * 12)); }
-                      public void onStartTrackingTouch(SeekBar s) {} public void onStopTrackingTouch(SeekBar s) {}
-                  });
-                  menu.addView(sb);
-
-                  final Button bCh = new Button(this); bCh.setText("AIM CROSSHAIR: OFF"); bCh.setTextColor(-1); bCh.setLayoutParams(lp);
-                  final GradientDrawable gCh = new GradientDrawable(); gCh.setColor(Color.parseColor("#FF1C1C22")); gCh.setCornerRadius(15f); bCh.setBackground(gCh); menu.addView(bCh);
-                  bCh.setOnClickListener(new View.OnClickListener() {
-                      public void onClick(View v) {
-                          chMode = (chMode + 1) % 4;
-                          try {
-                              if (chMode == 1) { crosshair.setText("⊕"); crosshair.setTextColor(Color.RED); wm.addView(crosshair, chParams); bCh.setText("CROSSHAIR: RED LOCK"); gCh.setColor(Color.parseColor("#FF00C853")); }
-                              else if (chMode == 2) { crosshair.setText("🎯"); bCh.setText("CROSSHAIR: HEAD TARGET"); }
-                              else if (chMode == 3) { crosshair.setText("+"); crosshair.setTextColor(Color.GREEN); bCh.setText("CROSSHAIR: GREEN DOT"); }
-                              else { wm.removeView(crosshair); bCh.setText("AIM CROSSHAIR: OFF"); gCh.setColor(Color.parseColor("#FF1C1C22")); }
-                              bCh.setBackground(gCh);
-                          } catch (Exception e) {}
-                      }
-                  });
-
-                  addBtn("LAG FIX & ANTI-BAN: OFF", lp, new Runnable() {
-                      boolean on = false;
-                      public void run() {
-                          on = !on;
-                          cmd(on ? "setprop debug.performance.tuning 1" : "setprop debug.performance.tuning 0");
-                          cmd(on ? "setprop debug.sf.disable_backpressure 1" : "setprop debug.sf.disable_backpressure 0");
-                          cmd(on ? "setprop touch.pressure.scale 0.001" : "setprop touch.pressure.scale 0.01");
-                      }
-                  });
-
-                  LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER); row.setPadding(0, 15, 0, 0);
-                  Button bm = new Button(this); bm.setText("MINI");
-                  bm.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { wm.removeView(menu); wm.addView(miniBar, params); } });
-                  row.addView(bm);
-
-                  Button bc = new Button(this); bc.setText("CLOSE");
-                  bc.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { wm.removeView(menu); if (chMode != 0) { wm.removeView(crosshair); chMode = 0; } isOpen = false; } });
-                  row.addView(bc);
-
-                  menu.addView(row); wm.addView(menu, params);
-              }
-
-              private void addBtn(final String txt, LinearLayout.LayoutParams lp, final Runnable r) {
-                  final Button b = new Button(this); b.setText(txt); b.setTextColor(-1); b.setTextSize(12); b.setLayoutParams(lp);
-                  final GradientDrawable g = new GradientDrawable(); g.setColor(Color.parseColor("#FF1C1C22")); g.setCornerRadius(15f); b.setBackground(g);
-                  b.setOnClickListener(new View.OnClickListener() {
-                      boolean on = false;
-                      public void onClick(View v) { on = !on; r.run(); b.setText(txt.replace("OFF", on ? "ON" : "OFF")); g.setColor(Color.parseColor(on ? "#FF00C853" : "#FF1C1C22")); b.setBackground(g); }
-                  });
-                  menu.addView(b);
-              }
-
-              private void cmd(String c) { try { Runtime.getRuntime().exec(new String[]{"/system/bin/sh", "-c", c}); } catch (Exception e) {} }
-          }
-          EOF
-
-      - name: Build Android APK
-        run: gradle assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ANITO-VIP-PRO-V4
-          path: app/build/outputs/apk/debug/app-debug.apk
