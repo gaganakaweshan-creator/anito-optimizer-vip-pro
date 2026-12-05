@@ -197,8 +197,102 @@ jobs:
                           return false;
                       }
                   });
-                  miniBar.setOnTouchListener(new View.OnTouchListener() {
+                                    miniBar.setOnTouchListener(new View.OnTouchListener() {
                       int ix, iy; float tx, ty; long st;
                       public boolean onTouch(View v, MotionEvent e) {
                           if (e.getAction() == 0) { st = System.currentTimeMillis(); ix = params.x; iy = params.y; tx = e.getRawX(); ty = e.getRawY(); return true; }
                           if (e.getAction() == 1 && System.currentTimeMillis() - st < 200) { wm.removeView(miniBar); wm.addView(menu, params); return true; }
+                          if (e.getAction() == 2) { params.x = ix + (int)(e.getRawX() - tx); params.y = iy + (int)(e.getRawY() - ty); wm.updateViewLayout(miniBar, params); return true; }
+                          return false;
+                      }
+                  });
+
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(520, -2); lp.setMargins(0, 8, 0, 8);
+
+                  final Button bDrag = new Button(this); bDrag.setText("DRAG MODE: OFF"); bDrag.setTextColor(-1); bDrag.setTextSize(12); bDrag.setLayoutParams(lp);
+                  final GradientDrawable gDrag = new GradientDrawable(); gDrag.setColor(Color.parseColor("#FF1C1C22")); gDrag.setCornerRadius(15f); bDrag.setBackground(gDrag); menu.addView(bDrag);
+                  bDrag.setOnClickListener(new View.OnClickListener() {
+                      public void onClick(View v) {
+                          dragMode = (dragMode + 1) % 4;
+                          if (dragMode == 1) {
+                              cmd("setprop touch.sensitivity 950"); cmd("setprop pointer_speed 90"); cmd("setprop view.touch_slop 3");
+                              bDrag.setText("MODE: SMG / AR (SOFT LOCK)"); gDrag.setColor(Color.parseColor("#FF00C853"));
+                          } else if (dragMode == 2) {
+                              cmd("setprop touch.sensitivity 1450"); cmd("setprop pointer_speed 135"); cmd("setprop view.touch_slop 1");
+                              bDrag.setText("MODE: ONE-TAP (M1887 / DE)"); gDrag.setColor(Color.parseColor("#FFFF6D00"));
+                          } else if (dragMode == 3) {
+                              cmd("setprop touch.sensitivity 650"); cmd("setprop pointer_speed 60"); cmd("setprop view.touch_slop 5");
+                              bDrag.setText("MODE: LONG RANGE (4X / SNIPER)"); gDrag.setColor(Color.parseColor("#FF2962FF"));
+                          } else {
+                              cmd("setprop touch.sensitivity 0"); cmd("setprop pointer_speed 0"); cmd("setprop view.touch_slop 8");
+                              bDrag.setText("DRAG MODE: OFF"); gDrag.setColor(Color.parseColor("#FF1C1C22"));
+                          }
+                          bDrag.setBackground(gDrag);
+                      }
+                  });
+
+                  final TextView sTv = new TextView(this); sTv.setText("FINE SENSI TUNE: 95%"); sTv.setTextColor(Color.CYAN); sTv.setTextSize(12); menu.addView(sTv);
+                  SeekBar sb = new SeekBar(this); sb.setMax(150); sb.setProgress(95); sb.setLayoutParams(lp);
+                  sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                      public void onProgressChanged(SeekBar s, int p, boolean u) { sTv.setText("FINE SENSI TUNE: " + p + "%"); cmd("setprop touch.sensitivity " + (p * 10)); }
+                      public void onStartTrackingTouch(SeekBar s) {} public void onStopTrackingTouch(SeekBar s) {}
+                  });
+                  menu.addView(sb);
+
+                  final Button bCh = new Button(this); bCh.setText("AIM CROSSHAIR: OFF"); bCh.setTextColor(-1); bCh.setTextSize(12); bCh.setLayoutParams(lp);
+                  final GradientDrawable gCh = new GradientDrawable(); gCh.setColor(Color.parseColor("#FF1C1C22")); gCh.setCornerRadius(15f); bCh.setBackground(gCh); menu.addView(bCh);
+                  bCh.setOnClickListener(new View.OnClickListener() {
+                      public void onClick(View v) {
+                          chMode = (chMode + 1) % 4;
+                          try {
+                              if (chMode == 1) { crosshair.setText("⊕"); crosshair.setTextColor(Color.RED); wm.addView(crosshair, chParams); bCh.setText("CROSSHAIR: RED LOCK"); gCh.setColor(Color.parseColor("#FF00C853")); }
+                              else if (chMode == 2) { crosshair.setText("🎯"); bCh.setText("CROSSHAIR: HEAD TARGET"); }
+                              else if (chMode == 3) { crosshair.setText("+"); crosshair.setTextColor(Color.GREEN); bCh.setText("CROSSHAIR: GREEN DOT"); }
+                              else { wm.removeView(crosshair); bCh.setText("AIM CROSSHAIR: OFF"); gCh.setColor(Color.parseColor("#FF1C1C22")); }
+                              bCh.setBackground(gCh);
+                          } catch (Exception e) {}
+                      }
+                  });
+
+                  addBtn("LAG FIX & ANTI-BAN: OFF", lp, new Runnable() {
+                      boolean on = false;
+                      public void run() {
+                          on = !on;
+                          cmd(on ? "setprop debug.performance.tuning 1" : "setprop debug.performance.tuning 0");
+                          cmd(on ? "setprop debug.sf.disable_backpressure 1" : "setprop debug.sf.disable_backpressure 0");
+                      }
+                  });
+
+                  LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER); row.setPadding(0, 15, 0, 0);
+                  Button bm = new Button(this); bm.setText("MINI");
+                  bm.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { wm.removeView(menu); wm.addView(miniBar, params); } });
+                  row.addView(bm);
+
+                  Button bc = new Button(this); bc.setText("CLOSE");
+                  bc.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { wm.removeView(menu); if (chMode != 0) { wm.removeView(crosshair); chMode = 0; } isOpen = false; } });
+                  row.addView(bc);
+
+                  menu.addView(row); wm.addView(menu, params);
+              }
+
+              private void addBtn(final String txt, LinearLayout.LayoutParams lp, final Runnable r) {
+                  final Button b = new Button(this); b.setText(txt); b.setTextColor(-1); b.setTextSize(12); b.setLayoutParams(lp);
+                  final GradientDrawable g = new GradientDrawable(); g.setColor(Color.parseColor("#FF1C1C22")); g.setCornerRadius(15f); b.setBackground(g);
+                  b.setOnClickListener(new View.OnClickListener() {
+                      boolean on = false;
+                      public void onClick(View v) { on = !on; r.run(); b.setText(txt.replace("OFF", on ? "ON" : "OFF")); g.setColor(Color.parseColor(on ? "#FF00C853" : "#FF1C1C22")); b.setBackground(g); }
+                  });
+                  menu.addView(b);
+              }
+
+              private void cmd(String c) { try { Runtime.getRuntime().exec(new String[]{"/system/bin/sh", "-c", c}); } catch (Exception e) {} }
+          }
+          EOF
+
+      - name: Build Android APK
+        run: gradle assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANITO-VIP-PRO-V5
+          path: app/build/outputs/apk/debug/app-debug.apk
