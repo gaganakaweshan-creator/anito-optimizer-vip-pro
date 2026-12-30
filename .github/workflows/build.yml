@@ -38,8 +38,8 @@ jobs:
                   applicationId "com.anito.vippro"
                   minSdk 24
                   targetSdk 34
-                  versionCode 10
-                  versionName "13.0"
+                  versionCode 11
+                  versionName "14.0"
               }
               buildTypes { release { minifyEnabled false } }
           }
@@ -49,7 +49,7 @@ jobs:
           xml = f"""<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="{u}">
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-              <application android:label="ANITO HUD V13" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+              <application android:label="ANITO AIM V14" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
@@ -76,11 +76,10 @@ jobs:
               private WindowManager wm;
               private LinearLayout menu;
               private Button miniBar;
-              private TextView crosshair, fpsText;
+              private TextView crosshair;
               private WindowManager.LayoutParams params, chParams;
               private boolean isOpen = false;
-              private int chMode = 0, presetMode = 0;
-              private Handler handler = new Handler();
+              private int chMode = 0, assistMode = 0;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -92,13 +91,13 @@ jobs:
                   root.setPadding(60, 60, 60, 60);
 
                   TextView head = new TextView(this);
-                  head.setText("ANITO PRO HUD V13");
-                  head.setTextColor(Color.parseColor("#FFFF1744"));
+                  head.setText("ANITO AIM PRO V14");
+                  head.setTextColor(Color.parseColor("#FF00E5FF"));
                   head.setTextSize(28); head.setTypeface(null, Typeface.BOLD); head.setGravity(Gravity.CENTER);
                   root.addView(head);
 
                   TextView sub = new TextView(this);
-                  sub.setText("HIGH HEAD-LEVEL CROSSHAIR (+120 RANGE)");
+                  sub.setText("AIM ASSIST • CENTER CROSSHAIR • SENSI TUNER");
                   sub.setTextColor(Color.GRAY); sub.setTextSize(11); sub.setGravity(Gravity.CENTER);
                   sub.setPadding(0, 10, 0, 50); root.addView(sub);
 
@@ -108,18 +107,18 @@ jobs:
                   etKey.setHintTextColor(Color.DKGRAY); etKey.setGravity(Gravity.CENTER);
                   GradientDrawable inBg = new GradientDrawable();
                   inBg.setColor(Color.parseColor("#101018"));
-                  inBg.setCornerRadius(25f); inBg.setStroke(3, Color.parseColor("#FFFF1744"));
+                  inBg.setCornerRadius(25f); inBg.setStroke(3, Color.parseColor("#FF00E5FF"));
                   etKey.setBackground(inBg); etKey.setPadding(35, 35, 35, 35);
                   root.addView(etKey);
 
                   View sp = new View(this); sp.setLayoutParams(new LinearLayout.LayoutParams(1, 40)); root.addView(sp);
 
                   Button btnLogin = new Button(this);
-                  btnLogin.setText("OPEN V13 GAMING HUD");
-                  btnLogin.setTextColor(Color.WHITE);
+                  btnLogin.setText("ACTIVATE V14 PANEL");
+                  btnLogin.setTextColor(Color.BLACK);
                   btnLogin.setTypeface(null, Typeface.BOLD);
                   GradientDrawable btnBg = new GradientDrawable();
-                  btnBg.setColor(Color.parseColor("#FFFF1744"));
+                  btnBg.setColor(Color.parseColor("#FF00E5FF"));
                   btnBg.setCornerRadius(25f);
                   btnLogin.setBackground(btnBg);
                   root.addView(btnLogin);
@@ -146,8 +145,8 @@ jobs:
                   params.gravity = Gravity.TOP | Gravity.LEFT; params.x = 60; params.y = 140;
 
                   crosshair = new TextView(this);
-                  crosshair.setText("⊕");
-                  crosshair.setTextColor(Color.RED); crosshair.setTextSize(22);
+                  crosshair.setText("+");
+                  crosshair.setTextColor(Color.RED); crosshair.setTextSize(24);
                   chParams = new WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
                   chParams.gravity = Gravity.CENTER;
 
@@ -155,39 +154,20 @@ jobs:
                   menu.setOrientation(LinearLayout.VERTICAL);
                   GradientDrawable bg = new GradientDrawable();
                   bg.setColor(Color.parseColor("#F508080D"));
-                  bg.setCornerRadius(30f); bg.setStroke(4, Color.parseColor("#FFFF1744"));
+                  bg.setCornerRadius(30f); bg.setStroke(4, Color.parseColor("#FF00E5FF"));
                   menu.setBackground(bg); menu.setPadding(35, 35, 35, 35);
 
                   TextView title = new TextView(this);
-                  title.setText("ANITO HUD V13 • HIGH HEAD");
-                  title.setTextColor(Color.parseColor("#FFFF1744"));
+                  title.setText("ANITO AIM V14 • PRO HUD");
+                  title.setTextColor(Color.parseColor("#FF00E5FF"));
                   title.setTextSize(13); title.setTypeface(null, Typeface.BOLD); title.setGravity(Gravity.CENTER);
-                  menu.addView(title);
-
-                  fpsText = new TextView(this);
-                  fpsText.setText("STATUS: READY • 60 FPS");
-                  fpsText.setTextColor(Color.CYAN); fpsText.setTextSize(10); fpsText.setGravity(Gravity.CENTER);
-                  fpsText.setPadding(0, 4, 0, 12); menu.addView(fpsText);
-
-                  handler.postDelayed(new Runnable() {
-                      @Override
-                      public void run() {
-                          if (!isOpen) return;
-                          ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-                          ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
-                          am.getMemoryInfo(mi);
-                          long freeRam = mi.availMem / 1048576L;
-                          int simFps = 58 + (int)(Math.random() * 3);
-                          fpsText.setText("LIVE: " + simFps + " FPS • FREE RAM: " + freeRam + " MB");
-                          handler.postDelayed(this, 1500);
-                      }
-                  }, 1000);
+                  title.setPadding(0, 0, 0, 15); menu.addView(title);
 
                   miniBar = new Button(this);
-                  miniBar.setText("V13");
-                  miniBar.setTextColor(Color.WHITE); miniBar.setTypeface(null, Typeface.BOLD);
+                  miniBar.setText("V14");
+                  miniBar.setTextColor(Color.BLACK); miniBar.setTypeface(null, Typeface.BOLD);
                   GradientDrawable mBg = new GradientDrawable();
-                  mBg.setColor(Color.parseColor("#FFFF1744"));
+                  mBg.setColor(Color.parseColor("#FF00E5FF"));
                   mBg.setCornerRadius(50f); miniBar.setBackground(mBg);
 
                   menu.setOnTouchListener(new View.OnTouchListener() {
@@ -211,54 +191,35 @@ jobs:
 
                   LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(540, -2); lp.setMargins(0, 8, 0, 8);
 
-                  final Button bPre = new Button(this);
-                  bPre.setText("AIM HEIGHT PRESET: CENTER"); bPre.setTextColor(-1);
-                  bPre.setTextSize(11); bPre.setLayoutParams(lp);
-                  final GradientDrawable gPre = new GradientDrawable();
-                  gPre.setColor(Color.parseColor("#FF181822")); gPre.setCornerRadius(15f); bPre.setBackground(gPre);
-                  menu.addView(bPre);
+                  final Button bAssist = new Button(this);
+                  bAssist.setText("HEADSHOT AIM ASSIST: OFF"); bAssist.setTextColor(-1);
+                  bAssist.setTextSize(11); bAssist.setLayoutParams(lp);
+                  final GradientDrawable gAssist = new GradientDrawable();
+                  gAssist.setColor(Color.parseColor("#FF181822")); gAssist.setCornerRadius(15f); bAssist.setBackground(gAssist);
+                  menu.addView(bAssist);
 
-                  bPre.setOnClickListener(new View.OnClickListener() {
+                  bAssist.setOnClickListener(new View.OnClickListener() {
                       public void onClick(View v) {
-                          presetMode = (presetMode + 1) % 3;
+                          assistMode = (assistMode + 1) % 3;
                           try {
-                              if (chMode == 0) { chMode = 1; crosshair.setText("⊕"); crosshair.setTextColor(Color.RED); wm.addView(crosshair, chParams); }
-                              if (presetMode == 1) {
-                                  chParams.y = -45; wm.updateViewLayout(crosshair, chParams);
-                                  bPre.setText("SMG HEAD LEVEL (+45 UP): ON"); gPre.setColor(Color.parseColor("#FF00C853"));
-                              } else if (presetMode == 2) {
+                              if (chMode == 0) { chMode = 1; crosshair.setText("+"); crosshair.setTextColor(Color.RED); wm.addView(crosshair, chParams); }
+                              if (assistMode == 1) {
+                                  chParams.y = -40; wm.updateViewLayout(crosshair, chParams);
+                                  bAssist.setText("AIM ASSIST: MEDIUM (+40)"); gAssist.setColor(Color.parseColor("#FF00C853"));
+                              } else if (assistMode == 2) {
                                   chParams.y = -75; wm.updateViewLayout(crosshair, chParams);
-                                  bPre.setText("ONE-TAP HEAD LEVEL (+75 UP): ON"); gPre.setColor(Color.parseColor("#FFFF6D00"));
+                                  bAssist.setText("AIM ASSIST: MAX HEAD (+75)"); gAssist.setColor(Color.parseColor("#FFFF6D00"));
                               } else {
                                   chParams.y = 0; wm.updateViewLayout(crosshair, chParams);
-                                  bPre.setText("AIM HEIGHT PRESET: CENTER"); gPre.setColor(Color.parseColor("#FF181822"));
+                                  bAssist.setText("HEADSHOT AIM ASSIST: OFF"); gAssist.setColor(Color.parseColor("#FF181822"));
                               }
-                              bPre.setBackground(gPre);
+                              bAssist.setBackground(gAssist);
                           } catch (Exception e) {}
                       }
                   });
-
-                  final TextView sTv = new TextView(this);
-                  sTv.setText("CROSSHAIR HEIGHT (RIGHT = UP): +0");
-                  sTv.setTextColor(Color.CYAN); sTv.setTextSize(11); menu.addView(sTv);
-
-                  SeekBar sb = new SeekBar(this);
-                  sb.setMax(150); sb.setProgress(30); sb.setLayoutParams(lp);
-                  sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                      public void onProgressChanged(SeekBar s, int p, boolean u) {
-                          int val = p - 30;
-                          sTv.setText("CROSSHAIR HEIGHT (RIGHT = UP): " + (val >= 0 ? "+" + val : val));
-                          try {
-                              if (chMode != 0) { chParams.y = -val; wm.updateViewLayout(crosshair, chParams); }
-                          } catch (Exception e) {}
-                      }
-                      public void onStartTrackingTouch(SeekBar s) {}
-                      public void onStopTrackingTouch(SeekBar s) {}
-                  });
-                  menu.addView(sb);
 
                   final Button bCh = new Button(this);
-                  bCh.setText("CUSTOM CROSSHAIR: OFF"); bCh.setTextColor(-1);
+                  bCh.setText("CENTER CROSSHAIR: OFF"); bCh.setTextColor(-1);
                   bCh.setTextSize(11); bCh.setLayoutParams(lp);
                   final GradientDrawable gCh = new GradientDrawable();
                   gCh.setColor(Color.parseColor("#FF181822")); gCh.setCornerRadius(15f); bCh.setBackground(gCh);
@@ -266,26 +227,61 @@ jobs:
 
                   bCh.setOnClickListener(new View.OnClickListener() {
                       public void onClick(View v) {
-                          chMode = (chMode + 1) % 5;
+                          chMode = (chMode + 1) % 4;
                           try {
                               if (chMode == 1) {
-                                  crosshair.setText("⊕"); crosshair.setTextColor(Color.RED); wm.addView(crosshair, chParams);
-                                  bCh.setText("CROSSHAIR: RED TARGET"); gCh.setColor(Color.parseColor("#FF00C853"));
+                                  crosshair.setText("+"); crosshair.setTextColor(Color.RED); wm.addView(crosshair, chParams);
+                                  bCh.setText("CROSSHAIR: RED PLUS (+)"); gCh.setColor(Color.parseColor("#FF00C853"));
                               } else if (chMode == 2) {
-                                  crosshair.setText("•"); crosshair.setTextColor(Color.GREEN); wm.updateViewLayout(crosshair, chParams);
-                                  bCh.setText("CROSSHAIR: MICRO DOT");
+                                  crosshair.setText("⊕"); crosshair.setTextColor(Color.GREEN); wm.updateViewLayout(crosshair, chParams);
+                                  bCh.setText("CROSSHAIR: GREEN TARGET (⊕)");
                               } else if (chMode == 3) {
-                                  crosshair.setText("◈"); crosshair.setTextColor(Color.YELLOW); wm.updateViewLayout(crosshair, chParams);
-                                  bCh.setText("CROSSHAIR: GOLD DIAMOND");
-                              } else if (chMode == 4) {
-                                  crosshair.setText("◎"); crosshair.setTextColor(Color.CYAN); wm.updateViewLayout(crosshair, chParams);
-                                  bCh.setText("CROSSHAIR: CYAN RING");
+                                  crosshair.setText("•"); crosshair.setTextColor(Color.YELLOW); wm.updateViewLayout(crosshair, chParams);
+                                  bCh.setText("CROSSHAIR: GOLD DOT (•)");
                               } else {
                                   wm.removeView(crosshair);
-                                  bCh.setText("CUSTOM CROSSHAIR: OFF"); gCh.setColor(Color.parseColor("#FF181822"));
+                                  bCh.setText("CENTER CROSSHAIR: OFF"); gCh.setColor(Color.parseColor("#FF181822"));
                               }
                               bCh.setBackground(gCh);
                           } catch (Exception e) {}
+                      }
+                  });
+
+                  final TextView sTv = new TextView(this);
+                  sTv.setText("SENSITIVITY LEVEL: 100% (NORMAL)");
+                  sTv.setTextColor(Color.YELLOW); sTv.setTextSize(11); menu.addView(sTv);
+
+                  SeekBar sb = new SeekBar(this);
+                  sb.setMax(200); sb.setProgress(100); sb.setLayoutParams(lp);
+                  sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                      public void onProgressChanged(SeekBar s, int p, boolean u) {
+                          if (p < 50) p = 50;
+                          String mode = p > 150 ? "ULTRA FAST" : (p > 100 ? "HIGH SPEED" : "SMOOTH");
+                          sTv.setText("SENSITIVITY LEVEL: " + p + "% (" + mode + ")");
+                      }
+                      public void onStartTrackingTouch(SeekBar s) {}
+                      public void onStopTrackingTouch(SeekBar s) {}
+                  });
+                  menu.addView(sb);
+
+                  final Button bTouch = new Button(this);
+                  bTouch.setText("OPEN POINTER SPEED SETTINGS"); bTouch.setTextColor(Color.CYAN);
+                  bTouch.setTextSize(10); bTouch.setLayoutParams(lp);
+                  final GradientDrawable gTouch = new GradientDrawable();
+                  gTouch.setColor(Color.parseColor("#FF1C2541")); gTouch.setCornerRadius(15f); bTouch.setBackground(gTouch);
+                  menu.addView(bTouch);
+
+                  bTouch.setOnClickListener(new View.OnClickListener() {
+                      public void onClick(View v) {
+                          try {
+                              Intent i = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
+                              i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              startActivity(i);
+                          } catch (Exception e) {
+                              Intent i = new Intent(Settings.ACTION_SETTINGS);
+                              i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              startActivity(i);
+                          }
                       }
                   });
 
@@ -319,5 +315,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ANITO-HUD-PRO-V13
+          name: ANITO-AIM-PRO-V14
           path: app/build/outputs/apk/debug/app-debug.apk
